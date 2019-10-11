@@ -1,1 +1,11 @@
-Welcome to the FluentMediator wiki!
+[FluentMediator](https://github.com/ivanpaulovich/FluentMediator/) is an unobtrusive library that allows developers to build custom pipelines for Commands, Queries and Events. It will not require you to implement framework interfaces or to add dependencies to your domain events and handlers. 
+
+Finally a really loosely coupled mediator library was born!
+
+## How
+
+FluentMediator works against the delegates you configured at the application startup, you are free to select any event type and event handler in your application, our library lives in the infrastructure layer. It will not leak to your domain and application use cases.
+
+## Version 0.X.X Documentation
+
+[API Reference](https://github.com/ivanpaulovich/FluentMediator/wiki/FluentMediator-0.X.X)
