@@ -6,7 +6,7 @@ Finally a really loosely coupled mediator library was born!
 
 FluentMediator works against the delegates you configured at the application startup, you are free to select any event type and event handler in your application, our library lives in the infrastructure layer. It will not leak abstractions to your domain and application use cases.
 
-```
+```c#
 services.AddFluentMediator(builder => {
     builder.On<PingRequest>().Pipeline()
         .Call<IPingHandler>((handler, request) => handler.MyMethod(request))
