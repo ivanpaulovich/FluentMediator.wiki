@@ -4,7 +4,7 @@ Finally a really loosely coupled mediator library was born!
 
 ## How
 
-FluentMediator works against the delegates you configured at the application startup, you are free to select any event type and event handler in your application, our library lives in the infrastructure layer. It will not leak to your domain and application use cases.
+FluentMediator works against the delegates you configured at the application startup, you are free to select any event type and event handler in your application, our library lives in the infrastructure layer. It will not leak abstractions to your domain and application use cases.
 
 ## Version 0.X.X Documentation
 
