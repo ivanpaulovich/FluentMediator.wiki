@@ -17,6 +17,6 @@ services.AddFluentMediator(builder => {
 });
 ```
 
-## Version 0.X.X Documentation
+## Version 0.0.1 Documentation
 
 [API Reference](https://github.com/ivanpaulovich/FluentMediator/wiki/FluentMediator-0.X.X)
