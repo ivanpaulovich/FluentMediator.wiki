@@ -17,7 +17,7 @@ services.AddFluentMediator(builder => {
 });
 ```
 
-## FluentMediator v0.0.1 API Documentation
+## FluentMediator v0.X.X API Documentation
 
 While FluentMediator is still on version 0.X its API could change, these changes are described here:
 
