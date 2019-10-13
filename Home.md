@@ -19,4 +19,10 @@ services.AddFluentMediator(builder => {
 
 ## FluentMediator v0.0.1 API Documentation
 
+While FluentMediator is still on version 0.X its API could change, these changes are described here:
+
 [API Reference](https://github.com/ivanpaulovich/FluentMediator/wiki/FluentMediator-0.0.1)
+
+## Samples
+
+* [Console Application](https://github.com/ivanpaulovich/FluentMediator/tree/master/samples/PingPong)
