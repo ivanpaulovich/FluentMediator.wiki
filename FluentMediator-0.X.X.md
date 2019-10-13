@@ -33,6 +33,16 @@ public interface IAsyncPipelineMediator
 }
 ```
 
+### Exceptions
+
+```c#
+public class ReturnFunctionIsNullException : MediatorException { }
+```
+
+```c#
+public class PipelineNotFoundException : MediatorException { }
+```
+
 ## Build Pipeline API
 
 ### IMediatorBuilder
@@ -40,30 +50,59 @@ public interface IAsyncPipelineMediator
 ```c#
 public interface IMediatorBuilder
 {
-    IPipelineBuilder<TRequest> On<TRequest>();
-    Pipeline<TRequest> AddPipeline<TRequest>(Pipeline<TRequest> pipeline);
-    AsyncPipeline<TRequest> AddAsyncPipeline<TRequest>(AsyncPipeline<TRequest> asyncPipeline);
-    CancellablePipeline<TRequest> AddCancellablePipeline<TRequest>(CancellablePipeline<TRequest> cancellablePipeline);
+    IPipelineBehavior<TRequest> On<TRequest>();
+    IPipelineBuilder<TRequest> AddPipeline<TRequest>(Pipeline<TRequest> pipeline);
+    IAsyncPipelineBuilder<TRequest> AddAsyncPipeline<TRequest>(AsyncPipeline<TRequest> asyncPipeline);
+    ICancellablePipelineBuilder<TRequest> AddCancellablePipeline<TRequest>(CancellablePipeline<TRequest> cancellablePipeline);
     IMediator Build(GetService getService);
 }
 ```
+### IPipelineBehavior
+
+```c#
+public interface IPipelineBehavior<TRequest>
+{
+    IPipelineBuilder<TRequest> Pipeline();
+    IAsyncPipelineBuilder<TRequest> AsyncPipeline();
+    ICancellablePipelineBuilder<TRequest> CancellablePipeline();
+}
+```
+
 ### IPipelineBuilder
 
 ```c#
 public interface IPipelineBuilder<TRequest>
 {
-    Pipeline<TRequest> Pipeline();
-    AsyncPipeline<TRequest> AsyncPipeline();
-    CancellablePipeline<TRequest> CancellablePipeline();
+    IPipelineBuilder<TRequest> Call<THandler>(Action<THandler, TRequest> action);
+    IMediatorBuilder Return<TResult, THandler>(Func<THandler, TRequest, TResult> func);
+    IMediatorBuilder Build();
 }
 ```
 
-## Exceptions
+### IAsyncPipelineBuilder
 
-### class MediatorException : Exception
+```c#
+public interface IAsyncPipelineBuilder<TRequest>
+{
+    IAsyncPipelineBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, Task> func);
+    IMediatorBuilder Return<TResult, THandler>(Func<THandler, TRequest, Task<TResult>> func);
+    IMediatorBuilder Build();
+}
+```
 
-### class PipelineAlreadyExistsException : MediatorException
+### ICancellablePipelineBuilder
 
-### class PipelineNotFoundException : MediatorException
+```c#
+public interface ICancellablePipelineBuilder<TRequest>
+{
+    ICancellablePipelineBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, CancellationToken, Task> func);
+    IMediatorBuilder Return<TResult, THandler>(Func<THandler, TRequest, CancellationToken, Task<TResult>> func);
+    IMediatorBuilder Build();
+}
+```
 
-### class ReturnFunctionIsNullException : MediatorException
+### Exceptions
+
+```c#
+public class PipelineAlreadyExistsException : MediatorException { }
+```
