@@ -49,16 +49,14 @@ public class PipelineNotFoundException : MediatorException { }
 public interface IMediatorBuilder
 {
     IPipelineBehavior<TRequest> On<TRequest>();
+    IMediator Build(GetService getService);
 
-    // Should be Removed from the Interface
+    // Should be removed from the public interface
 
     IPipelineBuilder<TRequest> AddPipeline<TRequest>(Pipeline<TRequest> pipeline); 
     IAsyncPipelineBuilder<TRequest> AddAsyncPipeline<TRequest>(AsyncPipeline<TRequest> asyncPipeline);
     ICancellablePipelineBuilder<TRequest> AddCancellablePipeline<TRequest>(CancellablePipeline<TRequest> cancellablePipeline);
-
     //
-
-    IMediator Build(GetService getService);
 }
 ```
 ### IPipelineBehavior
