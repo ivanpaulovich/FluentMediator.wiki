@@ -41,7 +41,7 @@ public class ReturnFunctionIsNullException : MediatorException { }
 public class PipelineNotFoundException : MediatorException { }
 ```
 
-## Build Pipeline API
+## Building Pipelines API
 
 ### IMediatorBuilder
 
@@ -64,9 +64,9 @@ public interface IMediatorBuilder
 ```c#
 public interface IPipelineBehavior<TRequest>
 {
-    IPipelineBuilder<TRequest> Pipeline();
-    IAsyncPipelineBuilder<TRequest> AsyncPipeline();
-    ICancellablePipelineBuilder<TRequest> CancellablePipeline();
+    IPipelineBuilder<TRequest> Pipeline(string pipelineName = null);
+    IAsyncPipelineBuilder<TRequest> AsyncPipeline(string pipelineName = null);
+    ICancellablePipelineBuilder<TRequest> CancellablePipeline(string pipelineName = null);
 }
 ```
 
