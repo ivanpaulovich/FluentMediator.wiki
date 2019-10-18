@@ -43,20 +43,16 @@ public class PipelineNotFoundException : MediatorException { }
 
 ## Building Pipelines API
 
-### IMediatorBuilder
+### IPipelinesBuilder
 
 ```c#
-public interface IMediatorBuilder
+public interface IPipelinesBuilder
 {
     IPipelineBehavior<TRequest> On<TRequest>();
-    IMediator Build(GetService getService);
-
-    // Should be removed from the public interface
-
-    IPipelineBuilder<TRequest> AddPipeline<TRequest>(Pipeline<TRequest> pipeline); 
-    IAsyncPipelineBuilder<TRequest> AddAsyncPipeline<TRequest>(AsyncPipeline<TRequest> asyncPipeline);
-    ICancellablePipelineBuilder<TRequest> AddCancellablePipeline<TRequest>(CancellablePipeline<TRequest> cancellablePipeline);
-    //
+    IPipelineBuilder Add(IPipelineBuilder pipeline);
+    IAsyncPipelineBuilder Add(IAsyncPipelineBuilder asyncPipeline);
+    ICancellablePipelineBuilder Add(ICancellablePipelineBuilder cancellablePipeline);
+    IPipelineProvider Build();
 }
 ```
 ### IPipelineBehavior
@@ -73,33 +69,81 @@ public interface IPipelineBehavior<TRequest>
 ### IPipelineBuilder
 
 ```c#
-public interface IPipelineBuilder<TRequest>
+public interface IPipelineBuilder<TRequest> : IPipelineBuilder
 {
     IPipelineBuilder<TRequest> Call<THandler>(Action<THandler, TRequest> action);
-    IMediatorBuilder Return<TResult, THandler>(Func<THandler, TRequest, TResult> func);
-    IMediatorBuilder Build();
+    IPipeline Return<TResult, THandler>(Func<THandler, TRequest, TResult> func);
+}
+
+public interface IPipelineBuilder
+{
+    IPipeline Build();
 }
 ```
 
 ### IAsyncPipelineBuilder
 
 ```c#
-public interface IAsyncPipelineBuilder<TRequest>
+public interface IAsyncPipelineBuilder<TRequest> : IAsyncPipelineBuilder
 {
     IAsyncPipelineBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, Task> func);
-    IMediatorBuilder Return<TResult, THandler>(Func<THandler, TRequest, Task<TResult>> func);
-    IMediatorBuilder Build();
+    IAsyncPipeline Return<TResult, THandler>(Func<THandler, TRequest, Task<TResult>> func);
+}
+
+public interface IAsyncPipelineBuilder
+{
+    IAsyncPipeline Build();
 }
 ```
 
 ### ICancellablePipelineBuilder
 
 ```c#
-public interface ICancellablePipelineBuilder<TRequest>
+public interface ICancellablePipelineBuilder<TRequest> : ICancellablePipelineBuilder
 {
     ICancellablePipelineBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, CancellationToken, Task> func);
-    IMediatorBuilder Return<TResult, THandler>(Func<THandler, TRequest, CancellationToken, Task<TResult>> func);
-    IMediatorBuilder Build();
+    ICancellablePipeline Return<TResult, THandler>(Func<THandler, TRequest, CancellationToken, Task<TResult>> func);
+}
+
+public interface ICancellablePipelineBuilder
+{
+    ICancellablePipeline Build();
+}
+```
+
+### Pipelines
+
+```c#
+public interface IPipeline
+{
+    Type RequestType { get; }
+    void Publish(GetService getService, object request);
+    TResult Send<TResult>(GetService getService, object request);
+}
+
+public interface IAsyncPipeline
+{
+    Type RequestType { get; }
+    Task PublishAsync(GetService getService, object request);
+    Task<TResult> SendAsync<TResult>(GetService getService, object request);
+}
+
+public interface ICancellablePipeline
+{
+    Type RequestType { get; }
+    Task PublishAsync(GetService getService, object request, CancellationToken cancellationToken);
+    Task<TResult> SendAsync<TResult>(GetService getService, object request, CancellationToken cancellationToken);
+}
+```
+
+### IPipelinesProvider
+
+```c#
+public interface IPipelineProvider
+{
+    IPipeline GetPipeline(Type requestType);
+    IAsyncPipeline GetAsyncPipeline(Type requestType);
+    ICancellablePipeline GetCancellablePipeline(Type requestType);
 }
 ```
 
