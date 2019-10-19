@@ -4,9 +4,7 @@
 public interface IMediator : 
     IPipelineMediator,
     IAsyncPipelineMediator,
-    ICancellablePipelineMediator
-{
-}
+    ICancellablePipelineMediator { }
 ```
 
 ```c#
