@@ -46,7 +46,7 @@ public class PipelineNotFoundException : MediatorException { }
 ### IPipelinesBuilder
 
 ```c#
-public interface IPipelinesBuilder
+public interface IPipelineProviderBuilder
 {
     IPipelineBehavior<TRequest> On<TRequest>();
     IPipelineBuilder Add(IPipelineBuilder pipeline);
