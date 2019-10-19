@@ -136,7 +136,7 @@ public interface ICancellablePipeline
 }
 ```
 
-### IPipelinesProvider
+### IPipelineProvider
 
 ```c#
 public interface IPipelineProvider
