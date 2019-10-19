@@ -1,7 +1,10 @@
 ## Messaging API
 
 ```c#
-public interface IMediator : IPipelineMediator, IAsyncPipelineMediator, ICancellablePipelineMediator
+public interface IMediator : 
+    IPipelineMediator,
+    IAsyncPipelineMediator,
+    ICancellablePipelineMediator
 {
 }
 ```
