@@ -1,33 +1,38 @@
 ## Messaging API
 
 ```c#
-public interface IMediator : 
-    IPipelineMediator,
-    IAsyncPipelineMediator,
-    ICancellablePipelineMediator { }
-```
-
-```c#
-public interface IPipelineMediator
+namespace FluentMediator
 {
-    void Publish(object request);
-    TResult Send<TResult>(object request);
+    public interface IMediator : Pipelines.Pipeline.IMediator,
+        Pipelines.PipelineAsync.IMediator,
+        Pipelines.CancellablePipelineAsync.IMediator { }
 }
-```
 
-```c#
-public interface ICancellablePipelineMediator
+namespace FluentMediator.Pipelines.Pipeline
 {
-    Task PublishAsync(object request, CancellationToken ct);
-    Task<TResult> SendAsync<TResult>(object request, CancellationToken ct);
+    public interface IMediator
+    {
+        void Publish(object request, string? pipelineName = null);
+        TResult Send<TResult>(object request, string? pipelineName = null);
+    }
 }
-```
 
-```c#
-public interface IAsyncPipelineMediator
+namespace FluentMediator.Pipelines.PipelineAsync
 {
-    Task PublishAsync(object request);
-    Task<TResult> SendAsync<TResult>(object request);
+    public interface IMediator
+    {
+        Task PublishAsync(object request, string? pipelineName = null);
+        Task<TResult> SendAsync<TResult>(object request, string? pipelineName = null);
+    }
+}
+
+namespace FluentMediator.Pipelines.CancellablePipelineAsync
+{
+    public interface IMediator
+    {
+        Task PublishAsync(object request, CancellationToken ct, string? pipelineName = null);
+        Task<TResult> SendAsync<TResult>(object request, CancellationToken ct, string? pipelineName = null);
+    }
 }
 ```
 
@@ -41,109 +46,71 @@ public class ReturnFunctionIsNullException : MediatorException { }
 public class PipelineNotFoundException : MediatorException { }
 ```
 
+```c#
+public class NullRequestException : MediatorException { }
+```
+
 ## Building Pipelines API
 
-### IPipelinesBuilder
-
 ```c#
-public interface IPipelineProviderBuilder
+namespace FluentMediator
 {
-    IPipelineBehavior<TRequest> On<TRequest>();
-    IPipelineBuilder Add(IPipelineBuilder pipeline);
-    IAsyncPipelineBuilder Add(IAsyncPipelineBuilder asyncPipeline);
-    ICancellablePipelineBuilder Add(ICancellablePipelineBuilder cancellablePipeline);
-    IPipelineProvider Build();
-}
-```
-### IPipelineBehavior
+    public interface IPipelineProviderBuilder : Pipelines.Pipeline.IPipelineProviderBuilder,
+        Pipelines.PipelineAsync.IPipelineProviderBuilder,
+        Pipelines.CancellablePipelineAsync.IPipelineProviderBuilder
+        {
+            IPipelineBehavior<TRequest> On<TRequest>();
+            IPipelineProvider Build();
+        }
 
-```c#
-public interface IPipelineBehavior<TRequest>
-{
-    IPipelineBuilder<TRequest> Pipeline(string pipelineName = null);
-    IAsyncPipelineBuilder<TRequest> AsyncPipeline(string pipelineName = null);
-    ICancellablePipelineBuilder<TRequest> CancellablePipeline(string pipelineName = null);
+    public interface IPipelineProvider : Pipelines.Pipeline.IPipelineProvider,
+        Pipelines.PipelineAsync.IPipelineProvider,
+        Pipelines.CancellablePipelineAsync.IPipelineProvider { }
 }
 ```
 
-### IPipelineBuilder
-
 ```c#
-public interface IPipelineBuilder<TRequest> : IPipelineBuilder
+namespace FluentMediator.Pipelines
 {
-    IPipelineBuilder<TRequest> Call<THandler>(Action<THandler, TRequest> action);
-    IPipeline Return<TResult, THandler>(Func<THandler, TRequest, TResult> func);
-}
-
-public interface IPipelineBuilder
-{
-    IPipeline Build();
+    public interface IPipelineBehavior<TRequest>
+    {
+        IPipelineBuilder<TRequest> Pipeline(string? pipelineName = null);
+        IPipelineAsyncBuilder<TRequest> PipelineAsync(string? pipelineName = null);
+        ICancellablePipelineAsyncBuilder<TRequest> CancellablePipelineAsync(string? pipelineName = null);
+    }
 }
 ```
 
-### IAsyncPipelineBuilder
-
 ```c#
-public interface IAsyncPipelineBuilder<TRequest> : IAsyncPipelineBuilder
+namespace FluentMediator.Pipelines.Pipeline
 {
-    IAsyncPipelineBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, Task> func);
-    IAsyncPipeline Return<TResult, THandler>(Func<THandler, TRequest, Task<TResult>> func);
-}
-
-public interface IAsyncPipelineBuilder
-{
-    IAsyncPipeline Build();
+    public interface IPipelineBuilder<TRequest> : IPipelineBuilder
+    {
+        IPipelineBuilder<TRequest> Call<THandler>(Action<THandler, TRequest> action);
+        IPipeline Return<TResult, THandler>(Func<THandler, TRequest, TResult> func);
+    }
 }
 ```
 
-### ICancellablePipelineBuilder
-
 ```c#
-public interface ICancellablePipelineBuilder<TRequest> : ICancellablePipelineBuilder
+namespace FluentMediator.Pipelines.CancellablePipelineAsync
 {
-    ICancellablePipelineBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, CancellationToken, Task> func);
-    ICancellablePipeline Return<TResult, THandler>(Func<THandler, TRequest, CancellationToken, Task<TResult>> func);
-}
-
-public interface ICancellablePipelineBuilder
-{
-    ICancellablePipeline Build();
+    public interface ICancellablePipelineAsyncBuilder<TRequest> : ICancellablePipelineAsyncBuilder
+    {
+        ICancellablePipelineAsyncBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, CancellationToken, Task> func);
+        ICancellablePipelineAsync Return<TResult, THandler>(Func<THandler, TRequest, CancellationToken, Task<TResult>> func);
+    }
 }
 ```
 
-### Pipelines
-
 ```c#
-public interface IPipeline
+namespace FluentMediator.Pipelines.PipelineAsync
 {
-    Type RequestType { get; }
-    void Publish(GetService getService, object request);
-    TResult Send<TResult>(GetService getService, object request);
-}
-
-public interface IAsyncPipeline
-{
-    Type RequestType { get; }
-    Task PublishAsync(GetService getService, object request);
-    Task<TResult> SendAsync<TResult>(GetService getService, object request);
-}
-
-public interface ICancellablePipeline
-{
-    Type RequestType { get; }
-    Task PublishAsync(GetService getService, object request, CancellationToken cancellationToken);
-    Task<TResult> SendAsync<TResult>(GetService getService, object request, CancellationToken cancellationToken);
-}
-```
-
-### IPipelineProvider
-
-```c#
-public interface IPipelineProvider
-{
-    IPipeline GetPipeline(Type requestType);
-    IAsyncPipeline GetAsyncPipeline(Type requestType);
-    ICancellablePipeline GetCancellablePipeline(Type requestType);
+    public interface IPipelineAsyncBuilder<TRequest> : IPipelineAsyncBuilder
+    {
+        IPipelineAsyncBuilder<TRequest> Call<THandler>(Func<THandler, TRequest, Task> func);
+        IPipelineAsync Return<TResult, THandler>(Func<THandler, TRequest, Task<TResult>> func);
+    }
 }
 ```
 
